@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    margin:0;
+    overflow-x:hidden;
+}
+
+h1{
+    color:white;
+    font-size:3rem;
+    margin-top:20px;
+    animation:bounce 1s infinite alternate;
+}
+
+@keyframes bounce{
+    from{transform:translateY(0);}
+    to{transform:translateY(-10px);}
+}
+
+.balloon{
+    position:fixed;
+    bottom:-100px;
+    font-size:40px;
+    animation:float 8s linear infinite;
+}
+
+@keyframes float{
+    from{transform:translateY(0);}
+    to{transform:translateY(-120vh);}
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+
+.game{
+    background:white;
+    padding:20px;
+    margin:20px;
+    border-radius:15px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#ff4d6d;
+    color:white;
+    cursor:pointer;
+    margin:5px;
+}
+
+button:hover{
+    background:#e63956;
+}
+
+#cake{
+    font-size:70px;
+    cursor:pointer;
+}
+
+input{
+    padding:8px;
+}
+
+.memory-grid{
+    display:grid;
+    grid-template-columns:repeat(4,70px);
+    gap:10px;
+    justify-content:center;
+}
+
+.card{
+    width:70px;
+    height:70px;
+    background:#ff4d6d;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    cursor:pointer;
+    border-radius:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎂 HAPPY BIRTHDAY! 🎂</h1>
+
+<div class="container">
+
+<div class="game">
+<h2>🎈 Birthday Message</h2>
+<p>Wishing you joy, success, laughter and lots of cake! Have an amazing birthday! 🎉</p>
+</div>
+
+<div class="game">
+<h2>🎂 Game 1: Click the Cake</h2>
+<div id="cake">🎂</div>
+<p>Score: <span id="cakeScore">0</span></p>
+</div>
+
+<div class="game">
+<h2>🔢 Game 2: Guess the Number (1-10)</h2>
+<input type="number" id="guess">
+<button onclick="guessNumber()">Guess</button>
+<p id="guessResult"></p>
+</div>
+
+<div class="game">
+<h2>✊✋✌ Game 3: Rock Paper Scissors</h2>
+<button onclick="rps('Rock')">Rock</button>
+<button onclick="rps('Paper')">Paper</button>
+<button onclick="rps('Scissors')">Scissors</button>
+<p id="rpsResult"></p>
+</div>
+
+<div class="game">
+<h2>🪙 Game 4: Coin Toss</h2>
+<button onclick="coinToss()">Flip Coin</button>
+<p id="coinResult"></p>
+</div>
+
+<div class="game">
+<h2>🧠 Game 5: Memory Challenge</h2>
+<p>Find all matching pairs!</p>
+<div class="memory-grid" id="memoryGrid"></div>
+<p id="memoryResult"></p>
+</div>
+
+</div>
+
+<script>
+// Balloons
+for(let i=0;i<20;i++){
+    let b=document.createElement("div");
+    b.className="balloon";
+    b.innerHTML="🎈";
+    b.style.left=Math.random()*100+"%";
+    b.style.animationDuration=(5+Math.random()*5)+"s";
+    document.body.appendChild(b);
+}
+
+// Cake Clicker
+let cakeScore=0;
+document.getElementById("cake").onclick=function(){
+    cakeScore++;
+    document.getElementById("cakeScore").innerText=cakeScore;
+}
+
+// Guess Number
+let secret=Math.floor(Math.random()*10)+1;
+
+function guessNumber(){
+    let g=Number(document.getElementById("guess").value);
+
+    if(g===secret){
+        document.getElementById("guessResult").innerText=
+        "🎉 Correct!";
+        secret=Math.floor(Math.random()*10)+1;
+    }else{
+        document.getElementById("guessResult").innerText=
+        "Try Again!";
+    }
+}
+
+// Rock Paper Scissors
+function rps(player){
+    let choices=["Rock","Paper","Scissors"];
+    let computer=choices[Math.floor(Math.random()*3)];
+
+    let result;
+
+    if(player===computer){
+        result="Draw!";
+    }else if(
+        (player==="Rock" && computer==="Scissors") ||
+        (player==="Paper" && computer==="Rock") ||
+        (player==="Scissors" && computer==="Paper")
+    ){
+        result="You Win!";
+    }else{
+        result="Computer Wins!";
+    }
+
+    document.getElementById("rpsResult").innerText=
+    `You: ${player} | Computer: ${computer} → ${result}`;
+}
+
+// Coin Toss
+function coinToss(){
+    let result=Math.random()<0.5?"Heads":"Tails";
+    document.getElementById("coinResult").innerText=
+    "Result: "+result;
+}
+
+// Memory Game
+const symbols=["🎂","🎁","🎈","🎉","🎂","🎁","🎈","🎉"];
+symbols.sort(()=>Math.random()-0.5);
+
+let first=null;
+let second=null;
+let lock=false;
+let matches=0;
+
+const grid=document.getElementById("memoryGrid");
+
+symbols.forEach(symbol=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerText="?";
+
+    card.addEventListener("click",()=>{
+
+        if(lock || card.innerText!== "?") return;
+
+        card.innerText=symbol;
+
+        if(!first){
+            first=card;
+            return;
+        }
+
+        second=card;
+        lock=true;
+
+        if(first.innerText===second.innerText){
+            matches++;
+            first=null;
+            second=null;
+            lock=false;
+
+            if(matches===4){
+                document.getElementById("memoryResult").innerText=
+                "🏆 You matched all pairs!";
+            }
+
+        }else{
+            setTimeout(()=>{
+                first.innerText="?";
+                second.innerText="?";
+                first=null;
+                second=null;
+                lock=false;
+            },1000);
+        }
+    });
+
+    grid.appendChild(card);
+});
+</script>
+
+</body>
+</html>
+<div class="music">
+<h2>🎵 Birthday Music for Daksh</h2>
+
+<iframe
+width="560"
+height="315"
+src="https://www.youtube.com/embed/VIDEO_ID?autoplay=1"
+title="Birthday Music"
+allow="autoplay">
+</iframe>
+
+</div>
+<h1>🎂 Happy Birthday Daksh 🎂</h1>
+
+<h2>
+May your day be filled with laughter,
+cake, friendship, success and unforgettable memories!
+🎉🎁🎈
+</h2>
